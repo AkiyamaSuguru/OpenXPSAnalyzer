@@ -1,6 +1,6 @@
 # OpenXPSAnalyzer
 
-<img width="960" height="800" alt="image" src="https://github.com/user-attachments/assets/8efe3521-a816-4f4e-9fa9-b6af7e4dcd40" />
+<img width="96" height="80" alt="image" src="https://github.com/user-attachments/assets/8efe3521-a816-4f4e-9fa9-b6af7e4dcd40" />
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![CI](https://github.com/AkiyamaSuguru/OpenXPSAnalyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/AkiyamaSuguru/OpenXPSAnalyzer/actions/workflows/ci.yml)
