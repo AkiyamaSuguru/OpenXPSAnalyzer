@@ -10,6 +10,8 @@ OpenXPSAnalyzer 是一个使用 Flet 构建的开源 Avantage XPS 数据后处�
 > OpenXPSAnalyzer 只处理 Avantage 已导出的数据，不替代数据采集、背景处理或峰拟合。项目与 Thermo Fisher Scientific 无隶属或官方合作关系；Avantage 及相关商标归其各自权利人所有。
 > 开发者不对软件提供任何保证，使用时请自行核对数据，避免错误。
 
+<img width="2400" height="1500" alt="浅色版@2x" src="https://github.com/user-attachments/assets/af437277-26a6-4f69-930c-7b7b7cbe61ab" />
+
 ## 主要功能
 
 - 读取 Avantage 处理后的 `.xlsx`、`.xlsm` 和 `.xls` 数据，自动跳过前 15 行。
