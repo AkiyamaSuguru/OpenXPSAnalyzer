@@ -170,6 +170,25 @@ export_multi_panel_figure(
 
 欢迎提交问题、功能建议和 Pull Request。开始前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，并确保测试和静态检查通过。
 
+## 免责声明
+
+OpenXPSAnalyzer 是开源软件，代码按 GNU AGPL v3（`AGPL-3.0-only`）发布。本软件按“原样”提供，
+不附带任何明示或暗示的保证，包括但不限于适销性和特定用途适用性的保证；作者不对使用本软件
+产生的任何结果或损失负责。
+
+读取的数据、分峰名称、峰位、峰面积、拟合质量指标和导出的图片都可能因为导出文件格式变化、
+识别错误、手动输入错误或程序缺陷而不准确。用于论文、报告等正式场合之前，请务必自行核对
+结果的正确性。应用启动时会弹出同样内容的“使用须知”，勾选“启动时不再显示”后不再自动弹出，
+之后可以随时点标题栏里的“使用须知”按钮再看。
+
+*OpenXPSAnalyzer is open-source software released under the GNU AGPL v3 (`AGPL-3.0-only`).
+It is provided "as is", without warranty of any kind, express or implied, including but not
+limited to the warranties of merchantability and fitness for a particular purpose. The author
+is not responsible for any results or losses from its use. Imported data, peak names, peak
+positions, peak areas, fit-quality metrics and exported figures may be wrong because of changes
+in the export format, misidentification, manual input errors or bugs. Please check your results
+yourself before using them in papers, reports or other formal work.*
+
 ## 许可说明
 
 Copyright © 2026 Jie Ma and OpenXPSAnalyzer contributors.

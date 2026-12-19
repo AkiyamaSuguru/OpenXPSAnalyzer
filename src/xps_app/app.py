@@ -48,6 +48,20 @@ APP_VERSION = "0.4.0"
 PROJECT_URL = "https://github.com/AkiyamaSuguru/OpenXPSAnalyzer"
 PREVIEW_PAGE_SIZE = 50
 
+#: 免责声明的标题和正文（启动时弹出，也可以点标题栏里的“使用须知”再看）。
+DISCLAIMER_TITLE = "使用须知"
+DISCLAIMER_PARAGRAPHS = (
+    "OpenXPSAnalyzer 是开源软件，代码按 GNU AGPL v3（AGPL-3.0-only）发布，"
+    "源代码公开在 GitHub 上，任何人都可以查看和修改。",
+    "本软件按“原样”提供，不附带任何明示或暗示的保证，包括但不限于适销性和"
+    "特定用途适用性的保证。作者不对使用本软件产生的任何结果或损失负责。",
+    "读取的数据、分峰名称、峰位、峰面积、拟合质量指标和导出的图片都可能因为导出文件"
+    "格式变化、识别错误、手动输入错误或程序缺陷而不准确。用于论文、报告等正式场合之前，"
+    "请务必自行核对结果的正确性。",
+)
+#: “启动时不再显示”保存在客户端的 SharedPreferences 中，网页端和桌面端各自保存。
+HIDE_DISCLAIMER_KEY = "openxpsanalyzer.hide_disclaimer"
+
 
 class OpenXPSAnalyzerApp:
     """Stateful application shell; numerical work remains in service modules."""
@@ -409,6 +423,11 @@ class OpenXPSAnalyzerApp:
                     on_click=self._show_analysis_drawer,
                 ),
                 ft.IconButton(
+                    ft.Icons.GAVEL_ROUNDED,
+                    tooltip="使用须知（免责声明）",
+                    on_click=self._open_disclaimer,
+                ),
+                ft.IconButton(
                     ft.Icons.INFO_OUTLINE,
                     tooltip="软件说明",
                     on_click=self._show_about,
@@ -426,6 +445,7 @@ class OpenXPSAnalyzerApp:
         self._refresh_library()
         self._refresh_metrics(None)
         self.page.update()
+        self.page.run_task(self._show_disclaimer_at_startup)
 
     def _build_project_drawer(self) -> ft.Control:
         return ft.Container(
@@ -959,6 +979,108 @@ class OpenXPSAnalyzerApp:
 
     def _show_about(self, _: ft.Event[Any]) -> None:
         self.page.show_dialog(self.about_dialog)
+
+    def _build_disclaimer_dialog(self, startup: bool, hidden: bool) -> ft.AlertDialog:
+        """
+        构建免责声明（使用须知）对话框。
+
+        对话框是模态的，必须点“我已了解”才能关闭。勾选“启动时不再显示”后，
+        以后打开程序就不会自动弹出，但随时可以点标题栏里的“使用须知”再看。
+
+        Parameters
+        ----------
+        startup : bool
+            是否是程序启动时自动弹出。只影响按钮文字：启动时是“我已了解，开始使用”，
+            手动点开时是“我已了解”。
+        hidden : bool
+            “启动时不再显示”复选框的初始状态，即当前保存的设置。
+
+        Returns
+        -------
+        flet.AlertDialog
+            构建好的对话框，尚未显示。
+        """
+        dont_show = ft.Checkbox(label="启动时不再显示", value=hidden)
+
+        async def close(_: ft.Event[Any]) -> None:
+            self.page.pop_dialog()
+            if not await self._set_disclaimer_hidden(bool(dont_show.value)):
+                self._notify("没能保存“启动时不再显示”的设置，下次启动还会弹出。", error=True)
+
+        return ft.AlertDialog(
+            modal=True,
+            icon=ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, color=ACCENT, size=32),
+            title=ft.Text(DISCLAIMER_TITLE, weight=ft.FontWeight.W_600),
+            content=ft.Container(
+                width=520,
+                content=ft.Column(
+                    [ft.Text(p, size=14, color=TEXT_PRIMARY) for p in DISCLAIMER_PARAGRAPHS]
+                    + [
+                        ft.Text(
+                            f"OpenXPSAnalyzer v{APP_VERSION} · AGPL-3.0-only",
+                            size=12,
+                            color=TEXT_MUTED,
+                        ),
+                        dont_show,
+                    ],
+                    spacing=12,
+                    tight=True,
+                    scroll=ft.ScrollMode.AUTO,
+                ),
+            ),
+            actions=[
+                ft.Button(
+                    "我已了解，开始使用" if startup else "我已了解",
+                    icon=ft.Icons.CHECK,
+                    on_click=close,
+                ),
+            ],
+            actions_alignment=ft.MainAxisAlignment.END,
+        )
+
+    async def _disclaimer_hidden(self) -> bool:
+        """
+        读取“启动时不再显示”的设置。
+
+        Returns
+        -------
+        bool
+            用户以前勾选过“启动时不再显示”时为 True；没有保存过或读取失败时为 False，
+            此时照常弹出使用须知。
+        """
+        try:
+            return bool(await ft.SharedPreferences().get(HIDE_DISCLAIMER_KEY))
+        except Exception:  # noqa: BLE001 - 读不到设置时宁可再提醒一次
+            return False
+
+    async def _set_disclaimer_hidden(self, hidden: bool) -> bool:
+        """
+        保存“启动时不再显示”的设置。
+
+        Parameters
+        ----------
+        hidden : bool
+            True 表示以后启动时不再自动弹出使用须知。
+
+        Returns
+        -------
+        bool
+            保存成功时为 True，失败时为 False。
+        """
+        try:
+            return bool(await ft.SharedPreferences().set(HIDE_DISCLAIMER_KEY, hidden))
+        except Exception:  # noqa: BLE001 - 保存失败只影响下次是否再提醒
+            return False
+
+    async def _show_disclaimer_at_startup(self) -> None:
+        """启动时弹出使用须知，除非用户勾选过“启动时不再显示”。"""
+        if not await self._disclaimer_hidden():
+            self.page.show_dialog(self._build_disclaimer_dialog(startup=True, hidden=False))
+
+    async def _open_disclaimer(self, _: ft.Event[Any]) -> None:
+        """点标题栏里的“使用须知”按钮时弹出免责声明。"""
+        hidden = await self._disclaimer_hidden()
+        self.page.show_dialog(self._build_disclaimer_dialog(startup=False, hidden=hidden))
 
     def _open_multi_panel_dialog(self, _: ft.Event[Any]) -> None:
         if not self.project.spectra:

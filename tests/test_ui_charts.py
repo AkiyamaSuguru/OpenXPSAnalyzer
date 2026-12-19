@@ -53,3 +53,40 @@ def test_web_selection_event_value_is_synchronized() -> None:
 
     assert dropdown.value == "all"
     assert segment.selected == ["publication"]
+
+
+def test_disclaimer_dialog_states_no_warranty_and_remembers_choice() -> None:
+    from xps_app.app import DISCLAIMER_PARAGRAPHS
+
+    app = object.__new__(XPSAnalyzerApp)
+
+    startup = app._build_disclaimer_dialog(startup=True, hidden=False)
+    manual = app._build_disclaimer_dialog(startup=False, hidden=True)
+
+    texts = [
+        control.value
+        for control in startup.content.content.controls
+        if isinstance(control, ft.Text)
+    ]
+    assert texts[: len(DISCLAIMER_PARAGRAPHS)] == list(DISCLAIMER_PARAGRAPHS)
+    assert any("不附带任何明示或暗示的保证" in text for text in texts)
+    assert any("自行核对" in text for text in texts)
+    checkbox = startup.content.content.controls[-1]
+    assert isinstance(checkbox, ft.Checkbox) and checkbox.value is False
+    assert manual.content.content.controls[-1].value is True
+    assert startup.actions[0].content == "我已了解，开始使用"
+    assert manual.actions[0].content == "我已了解"
+    assert startup.modal is True
+
+
+def test_disclaimer_shows_at_startup_when_setting_cannot_be_read() -> None:
+    import asyncio
+
+    shown: list[ft.AlertDialog] = []
+    app = object.__new__(XPSAnalyzerApp)
+    app.page = SimpleNamespace(show_dialog=shown.append)
+
+    asyncio.run(app._show_disclaimer_at_startup())
+
+    assert len(shown) == 1
+    assert shown[0].actions[0].content == "我已了解，开始使用"
